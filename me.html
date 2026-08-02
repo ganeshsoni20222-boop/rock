@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mini Mobile Platformer</title>
+<style>
+html,body{margin:0;overflow:hidden;background:#7dd3fc}canvas{display:block}
+#ui{position:fixed;bottom:20px;left:0;right:0}button{position:absolute;width:70px;height:70px;border-radius:50%;font-size:28px;opacity:.7}
+#l{left:20px}#r{left:100px}#j{right:20px}
+</style></head><body>
+<canvas id=c></canvas><div id=ui><button id=l>◀</button><button id=r>▶</button><button id=j>⬆</button></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');function rs(){c.width=innerWidth;c.height=innerHeight}onresize=rs;rs();
+let k={l:0,r:0,j:0};[['l','l'],['r','r'],['j','j']].forEach(([i,n])=>{let b=document.getElementById(i);b.ontouchstart=e=>{e.preventDefault();k[n]=1};b.ontouchend=e=>{k[n]=0}});
+let p={x:50,y:50,w:30,h:40,vx:0,vy:0,g:0},plats=[{x:0,y:innerHeight-30,w:2000,h:30},{x:220,y:innerHeight-120,w:120,h:20},{x:420,y:innerHeight-200,w:120,h:20}],coins=[{x:250,y:innerHeight-150,t:0}],score=0;
+function u(){p.vx=(k.r-k.l)*5;if(k.j&&p.g){p.vy=-12;p.g=0}p.x+=p.vx;p.vy+=.6;p.y+=p.vy;p.g=0;plats.forEach(q=>{if(p.x+p.w>q.x&&p.x<q.x+q.w&&p.y+p.h>q.y&&p.y+p.h<q.y+20&&p.vy>=0){p.y=q.y-p.h;p.vy=0;p.g=1}});coins.forEach(a=>{if(!a.t&&Math.hypot(p.x+15-a.x,p.y+20-a.y)<20){a.t=1;score+=10}})}
+function d(){x.clearRect(0,0,c.width,c.height);x.fillStyle='#654321';plats.forEach(q=>x.fillRect(q.x,q.y,q.w,q.h));x.fillStyle='gold';coins.forEach(a=>{if(!a.t){x.beginPath();x.arc(a.x,a.y,8,0,7);x.fill()}});x.fillStyle='red';x.fillRect(p.x,p.y,p.w,p.h);x.fillStyle='#000';x.fillText('Score:'+score,10,20)}
+(function loop(){u();d();requestAnimationFrame(loop)})();
+</script></body></html>
